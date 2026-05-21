@@ -2,17 +2,18 @@
 #include <stdbool.h>
 #include <stdlib.h>
 
-#define SCRN_WIDTH 800      // screen width
-#define SCRN_HEIGHT 600     // screen height
-#define MAX_ENEMYS 64       // max enemys
-#define MAX_BULLETS 128     // must be greater than MAX_ENEMYS
-#define PLYR_SPEED 300      // pixels per sec
-#define BULLET_SPEED 400    // pixels per sec
+#define SCRN_WIDTH 800   // screen width
+#define SCRN_HEIGHT 600  // screen height
+#define MAX_ENEMYS 64    // max enemys
+#define MAX_BULLETS 128  // must be greater than MAX_ENEMYS
+#define PLYR_SPEED 300   // pixels per sec
+#define BULLET_SPEED 400 // pixels per sec
+#define ENEMY_SPEED 200  // pixels per sec
 
 SDL_Window *window;
 SDL_Renderer *renderer;
 
-// simple helping typdefs
+
 typedef struct
 {
     float x, y;
@@ -23,7 +24,7 @@ typedef struct
     float w, h;
 } Size;
 
-// structs for game data
+
 struct Bullet
 {
     Vector pos;
@@ -52,7 +53,8 @@ struct Game
     struct Bullet enemy_bullets[MAX_BULLETS];
 };
 
-// functions
+
+// init game variables like size, position, and health status
 void init_game(struct Game *game)
 {
     // sets quit, mute, and every inside items to 0
@@ -62,18 +64,7 @@ void init_game(struct Game *game)
     game->player.pos = (Vector){20, SCRN_HEIGHT / 2.0f};
     game->player.size = (Size){30, 30};
     game->player.is_dead = false;
-    // init enemys
-    for (int i = 0; i < MAX_ENEMYS; i++)
-    {
-        float randX = SDL_randf();
-        float randY = SDL_randf();
-        float enemy_offsetX = 2.0f;
-        game->enemys[i].is_dead = true;
-        game->enemys[i].health = 10;
-        game->enemys[i].pos.x = SCRN_WIDTH + randX * enemy_offsetX * SCRN_WIDTH;
-        game->enemys[i].pos.y = randY * SCRN_HEIGHT;
-        game->enemys[i].size = (Size){10, 10};
-    }
+
     // init bullets to not active
     for (int i = 0; i < MAX_BULLETS; i++)
     {
@@ -85,6 +76,19 @@ void init_game(struct Game *game)
         enemy_b->is_active = false;
         enemy_b->size = (Size){10, 3};
         enemy_b->dir = (Vector){-1, 0};
+    }
+}
+
+void init_enemies(struct Game *game)
+{
+    float midY = SCRN_HEIGHT / 2.0f;
+    for (int i = 0; i < MAX_ENEMYS; i++)
+    {
+        game->enemys[i].is_dead = false;
+        game->enemys[i].health = 10;
+        game->enemys[i].pos.x = SCRN_WIDTH + i * 100;
+        game->enemys[i].pos.y = (int)(midY + i * i) % SCRN_HEIGHT;
+        game->enemys[i].size = (Size){10, 10};
     }
 }
 
@@ -126,19 +130,6 @@ void handle_events(struct Game *game)
     }
 }
 
-void draw_sprite(struct Sprite sprite)
-{
-    SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-    SDL_FRect spriteRect = {sprite.pos.x, sprite.pos.y, sprite.size.w, sprite.size.h};
-    SDL_RenderFillRect(renderer, &spriteRect);
-}
-
-/**
- * handles all controls of player
- *
- * \params game the pointer to struct Game
- * \params dt the delta time
- */
 void handle_controls(struct Game *game, float dt)
 {
     struct Sprite *sprite = &game->player;
@@ -165,16 +156,6 @@ void handle_controls(struct Game *game, float dt)
         sprite->pos.y = SCRN_HEIGHT - sprite->size.h;
 }
 
-/**
- * updates array of struct bullets
- *
- * only vaild for bullet with is_active true
- *
- * \params bullet the pointer to bullets
- * \params bulletCount the number of elements in that array
- * \params dt the delta time
- * \returns nothing
- */
 void update_bullets(struct Bullet *bullet, int bulletCount, float dt)
 {
     for (int i = 0; i < bulletCount; i++)
@@ -187,6 +168,38 @@ void update_bullets(struct Bullet *bullet, int bulletCount, float dt)
         }
         if (b->pos.x < 0 || b->pos.x > SCRN_WIDTH || b->pos.y < 0 || b->pos.y > SCRN_HEIGHT)
             b->is_active = false;
+    }
+}
+
+void update_enemies(struct Game *game, float dt)
+{
+    for (int i = 0; i < MAX_ENEMYS; i++)
+    {
+        struct Sprite *enemy = &game->enemys[i];
+        if (!enemy->is_dead)
+        {
+            game->enemys[i].pos.x -= ENEMY_SPEED * dt;
+            if (enemy->pos.x < 0)
+                enemy->is_dead = true;
+        }
+        
+    }
+}
+
+void draw_sprite(struct Sprite sprite)
+{
+    SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+    SDL_FRect spriteRect = {sprite.pos.x, sprite.pos.y, sprite.size.w, sprite.size.h};
+    SDL_RenderFillRect(renderer, &spriteRect);
+}
+
+void draw_sprites(struct Sprite *sprites, int spriteCount)
+{
+    SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);
+    for (int i = 0; i < spriteCount; i++)
+    {
+        if (!sprites[i].is_dead)
+            draw_sprite(sprites[i]);
     }
 }
 
@@ -207,6 +220,8 @@ void draw_bullets(struct Bullet *bullet, int bulletCount)
     }
 }
 
+
+
 int main()
 {
     if (!SDL_Init(SDL_INIT_VIDEO))
@@ -220,7 +235,7 @@ int main()
         SDL_Quit();
         exit(EXIT_FAILURE);
     }
-
+    bool game_start = false;
     struct Game game;
     init_game(&game);
     Uint64 lastTime = SDL_GetTicksNS();
@@ -237,11 +252,19 @@ int main()
         // update variables
         update_bullets(game.player_bullets, MAX_BULLETS, dt);
         update_bullets(game.enemy_bullets, MAX_BULLETS, dt);
+        if (!game_start && currentTime > 2000000000) // 2 sec
+        {
+            game_start = true;
+            init_enemies(&game);
+        }
+        if (game_start)
+            update_enemies(&game, dt);        
         // clear screen
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
         SDL_RenderClear(renderer);
         // draw screen
         draw_sprite(game.player);
+        draw_sprites(game.enemys, MAX_ENEMYS);
         draw_bullets(game.player_bullets, MAX_BULLETS);
         draw_bullets(game.enemy_bullets, MAX_BULLETS);
         // render screen

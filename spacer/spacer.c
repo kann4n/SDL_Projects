@@ -1,5 +1,5 @@
-#include <SDL3/SDL.h>
 #include "game.h"
+#include <SDL3/SDL.h>
 #include <stdbool.h>
 #include <stdlib.h>
 
@@ -19,6 +19,7 @@ int main()
         exit(EXIT_FAILURE);
     }
     bool game_start = false;
+    float enemys_spawn_delay = 2.0f;
     struct Game game;
     init_game(&game);
     Uint64 lastTime = SDL_GetTicksNS();
@@ -27,21 +28,25 @@ int main()
     {
         // dt
         Uint64 currentTime = SDL_GetTicksNS();
-        dt = (float)(currentTime - lastTime) / 1000000000.0f;
+        dt = (float)(currentTime - lastTime) / 1000000000.0f; // convert to sec
         lastTime = currentTime;
+        if (dt > 0.2f) dt = 0.2f; // caped dt
         // handle inputs & controls
         handle_events(&game);
         handle_controls(&game, dt);
         // update variables
+        if (!game_start)
+        {
+            enemys_spawn_delay -= dt;
+            if (enemys_spawn_delay <= 0.0f)
+            {
+                game_start = true;
+                init_enemies(&game);
+            }
+        }
+        update_enemies(&game, dt);
         update_bullets(game.player_bullets, MAX_BULLETS, dt);
         update_bullets(game.enemy_bullets, MAX_BULLETS, dt);
-        if (!game_start && currentTime > 2000000000) // 2 sec
-        {
-            game_start = true;
-            init_enemies(&game);
-        }
-        if (game_start)
-            update_enemies(&game, dt);        
         // clear screen
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
         SDL_RenderClear(renderer);

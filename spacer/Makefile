@@ -1,2 +1,2 @@
 spacer: spacer.c
-	gcc spacer.c -Wall -Wextra -lSDL3
+	gcc spacer.c game.c -Wall -Wextra -lSDL3

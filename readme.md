@@ -33,7 +33,7 @@ gcc doom/doom.c doom/kengine.c -o game -lSDL3 -lm && ./game
 
 <div>
     <h3>Fluid</h3>
-    <img src="imgs/fluid-v1.png" width="400"/>
+    <img src="imgs/screenshots/fluid-v1.png" width="400"/>
 </div>
 
 <div>
@@ -43,28 +43,28 @@ gcc doom/doom.c doom/kengine.c -o game -lSDL3 -lm && ./game
 
 <div>
     <h3>Space Sim</h3>
-    <img src="imgs/space-sim-v0.1.png" width="400"/>
+    <img src="imgs/screenshots/space-sim-v0.1.png" width="400"/>
 </div>
 
 <div>   
     <h3>Digital Clock</h3>
-    <img src="imgs/digital-clock.png" width="400"/>
+    <img src="imgs/screenshots/digital-clock.png" width="400"/>
 </div>
 
 <div>
     <h3>Doom</h3>
-    <img src="imgs/raycaster-game001.png" width="400"/>
+    <img src="imgs/screenshots/raycaster-game001.png" width="400"/>
 </div>
 
 <div>    
     <h3>3141</h3>
-    <img src="imgs/3141.png" width="400"/><br>
+    <img src="imgs/screenshots/3141.png" width="400"/><br>
     [But Why?](https://www.youtube.com/watch?v=jsYwFizhncE)
 </div>
 
 <div>    
     <h3>pingo</h3>
-    <img src="imgs/pingo.png" width="400"/><br>
+    <img src="imgs/screenshots/pingo.png" width="400"/><br>
 </div>
 
 </div>

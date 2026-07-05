@@ -1,4 +1,5 @@
 #include "game.h"
+#include <SDL3/SDL_stdinc.h>
 
 void init_game(struct Game *game)
 {
@@ -32,7 +33,7 @@ void init_enemies(struct Game *game)
         game->enemys[i].is_dead = false;
         game->enemys[i].health = 10;
         game->enemys[i].pos.x = SCRN_WIDTH + i * 100;
-        game->enemys[i].pos.y = (int)(midY + i * i) % SCRN_HEIGHT;
+        game->enemys[i].pos.y = SDL_randf() * SCRN_HEIGHT;
         game->enemys[i].size = (Size){10, 10};
     }
 }

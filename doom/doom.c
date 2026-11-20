@@ -44,11 +44,11 @@ int main(int argc, char *argv[])
                     pcontrol.moveBack = isDown;
                     break;
                 case SDLK_LEFT:
-                case SDLK_Q:
+                case SDLK_A:
                     pcontrol.rotLeft = isDown;
                     break;
                 case SDLK_RIGHT:
-                case SDLK_E:
+                case SDLK_D:
                     pcontrol.rotRight = isDown;
                     break;
                 }
